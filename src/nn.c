@@ -1,9 +1,12 @@
 #include "nn.h"
 
-NN nn_make(u64 layers_len, u64 *layer_lens) {
+#define SIGMOID_A 0.1
+
+NN nn_make(u64 layers_len, u64 *layer_lens, NNActivationFunc activate) {
   NN nn = {0};
   nn.len = layers_len;
   nn.layers = malloc(nn.len * sizeof(*nn.layers));
+  nn.activate = activate;
 
   for (u32 i = 0; i < layers_len; ++i) {
     nn.layers[i] = (NNLayer) {0};
@@ -38,6 +41,7 @@ f32 *nn_forward(NN *nn, f32 *inputs) {
         current->values[j] +=
           prev->values[k] *
           current->weights[j * prev->len + k];
+      current->values[j] = nn->activate(current->values[j]);
     }
   }
 
@@ -50,4 +54,12 @@ void nn_delete(NN *nn) {
     free(nn->layers[i].weights);
   }
   free(nn->layers);
+}
+
+f32 nn_sigmoid(f32 value) {
+  return 0.5 * (1 + value / (SIGMOID_A + value >= 0.0 ? value : -value));
+}
+
+f32 nn_relu(f32 value) {
+  return value > 0.0 ? value : 0.0;
 }

@@ -3,6 +3,8 @@
 
 #include "shl/shl-defs.h"
 
+typedef f32 (*NNActivationFunc)(f32 value);
+
 typedef struct {
   u64  len;
   f32 *values;
@@ -10,12 +12,16 @@ typedef struct {
 } NNLayer;
 
 typedef struct {
-  u64      len;
-  NNLayer *layers;
+  u64               len;
+  NNLayer          *layers;
+  NNActivationFunc  activate;
 } NN;
 
-NN    nn_make(u64 layers_len, u64 *layer_lens);
+NN    nn_make(u64 layers_len, u64 *layer_lens, NNActivationFunc activate);
 f32  *nn_forward(NN *nn, f32 *inputs);
 void  nn_delete(NN *nn);
+
+f32 nn_sigmoid(f32 value);
+f32 nn_relu(f32 value);
 
 #endif // NN_H
