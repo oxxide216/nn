@@ -1,0 +1,3 @@
+[submodule "libs/shl"]
+	path = libs/shl
+	url = git@github.com:oxxide216/shl
