@@ -48,6 +48,42 @@ f32 *nn_forward(NN *nn, f32 *inputs) {
   return nn->layers[nn->len - 1].weights;
 }
 
+NN nn_clone(NN *nn) {
+  NN result = *nn;
+  result.layers = malloc(result.len * sizeof(*result.layers));
+  for (u32 i = 0; i < result.len; ++i) {
+    result.layers[i] = nn->layers[i];
+    NNLayer *layer = result.layers + i;
+    layer->values = malloc(layer->len * sizeof(*layer->values));
+    memcpy(layer->values, nn->layers[i].values,
+           layer->len * sizeof(*layer->values));
+    if (i > 0) {
+      layer->weights =
+        malloc(layer[0].len * layer[-1].len * sizeof(*layer->weights));
+      memcpy(layer->weights, nn->layers[i].weights,
+             layer[0].len * layer[-1].len * sizeof(*layer->weights));
+    }
+  }
+  return result;
+}
+
+void nn_mutate(NN *nn) {
+  if (nn->len == 0)
+    return;
+
+  u64 max = 0;
+  for (u32 i = 1; i < nn->len; ++i)
+    max += nn->layers[i].len * nn->layers[i - 1].len;
+
+  u64 amount = rand() % (max + 1);
+  for (u32 i = 0; i < amount; ++i) {
+    u64 layer_index = 1 + rand() % (nn->len - 1);
+    NNLayer *layer = nn->layers + layer_index;
+    u64 weight_index = rand() % (layer[0].len * layer[-1].len);
+    layer->weights[weight_index] = (f32) rand() / RAND_MAX * 2.0 - 1.0;
+  }
+}
+
 void nn_delete(NN *nn) {
   for (u32 i = 0; i < nn->len; ++i) {
     free(nn->layers[i].values);
