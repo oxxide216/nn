@@ -11,14 +11,13 @@ NN nn_make(u64 layers_len, u64 *layer_lens, NNActivationFunc activate) {
   for (u32 i = 0; i < layers_len; ++i) {
     nn.layers[i] = (NNLayer) {0};
     nn.layers[i].len = layer_lens[i];
+    nn.layers[i].values = malloc(nn.layers[i].len * sizeof(*nn.layers[i].values));
     if (i > 0) {
-      nn.layers[i].values = malloc(nn.layers[i].len * sizeof(*nn.layers[i].values));
-      nn.layers[i].len *= nn.layers[i - 1].len;
+      u64 len = nn.layers[i].len * nn.layers[i - 1].len;
+      nn.layers[i].weights = malloc(len * sizeof(*nn.layers[i].weights));
+      for (u32 j = 0; j < len; ++j)
+        nn.layers[i].weights[j] = (f32) rand() / RAND_MAX * 2.0 - 1.0;
     }
-    nn.layers[i].weights = malloc(nn.layers[i].len * sizeof(*nn.layers[i].weights));
-
-    for (u32 j = 0; j < nn.layers[i].len; ++j)
-      nn.layers[i].weights[j] = (f32) rand() / RAND_MAX * 2.0 - 1.0;
   }
 
   return nn;
