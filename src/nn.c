@@ -44,7 +44,7 @@ f32 *nn_forward(NN *nn, f32 *inputs) {
     }
   }
 
-  return nn->layers[nn->len - 1].weights;
+  return nn->layers[nn->len - 1].values;
 }
 
 NN nn_clone(NN *nn) {
