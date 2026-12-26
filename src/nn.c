@@ -37,7 +37,7 @@ f32 *nn_forward(NN *nn, f32 *inputs) {
 
     for (u64 j = 0; j < current->values_len; ++j) {
       current->values[j] = 0.0;
-      for (u32 k = 0; k < prev->values_len; ++k)
+      for (u64 k = 0; k < prev->values_len; ++k)
         current->values[j] +=
           prev->values[k] *
           current->weights[j * prev->values_len + k];
@@ -58,10 +58,9 @@ NN nn_clone(NN *nn) {
     memcpy(layer->values, nn->layers[i].values,
            layer->values_len * sizeof(*layer->values));
     if (i > 0) {
-      layer->weights =
-        malloc(layer[0].weights_len * sizeof(*layer->weights));
+      layer->weights = malloc(layer->weights_len * sizeof(*layer->weights));
       memcpy(layer->weights, nn->layers[i].weights,
-             layer[0].weights_len * sizeof(*layer->weights));
+             layer->weights_len * sizeof(*layer->weights));
     }
   }
   return result;
