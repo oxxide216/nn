@@ -6,7 +6,8 @@
 typedef f32 (*NNActivationFunc)(f32 value);
 
 typedef struct {
-  u64  len;
+  u64  values_len;
+  u64  weights_len;
   f32 *values;
   f32 *weights;
 } NNLayer;
